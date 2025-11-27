@@ -1,0 +1,124 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Edit Family Member ({{ tenant.phone_number }})</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="row">
+                    <!-- Name -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Full Name</label>
+                        {{ form.name }}
+                        <div class="text-danger small">{{ form.name.errors }}</div>
+                    </div>
+
+                    <!-- Relationship -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Relationship</label>
+                        {{ form.relationship }}
+                        <div class="text-danger small">{{ form.relationship.errors }}</div>
+                    </div>
+
+                    <!-- Age -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Age</label>
+                        {{ form.age }}
+                        <div class="text-danger small">{{ form.age.errors }}</div>
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Gender</label>
+                        {{ form.gender }}
+                        <div class="text-danger small">{{ form.gender.errors }}</div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Phone Number</label>
+                        {{ form.phone_number }}
+                        <div class="text-danger small">{{ form.phone_number.errors }}</div>
+                    </div>
+
+                    <!-- Profile Photo -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Profile Photo</label>
+                        {{ form.profile_photo }}
+                        <div class="text-danger small">{{ form.profile_photo.errors }}</div>
+
+                        {% if member.profile_photo %}
+                        <p class="mt-2 mb-1"><strong>Current Image:</strong></p>
+                        <img src="{{ member.profile_photo.url }}" class="img-fluid rounded border mb-2" width="180">
+                        {% endif %}
+
+                        <!-- Preview New Image -->
+                        <div id="profilePreview" class="mt-2 {% if not form.instance.profile_photo %}d-none{% endif %}">
+                            {% if form.instance.profile_photo %}
+                            <img src="{{ form.instance.profile_photo.url }}" alt="Preview"
+                                class="img-fluid rounded border" width="180">
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <!-- ID Document -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">ID Document</label>
+                        {{ form.id_document }}
+                        <div class="text-danger small">{{ form.id_document.errors }}</div>
+
+                        {% if member.id_document %}
+                        <p class="mt-2 mb-1"><strong>Current Document:</strong></p>
+                        <a href="{{ member.id_document.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            View ID Document
+                        </a>
+                        {% endif %}
+
+                        <!-- Preview New documenr -->
+                        <div id="profilePreview" class="mt-2 {% if not form.instance.profile_photo %}d-none{% endif %}">
+                            {% if form.instance.id_document %}
+                            <img src="{{ form.instance.id_document.url }}" alt="Preview"
+                                class="img-fluid rounded border" width="180">
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button class="btn btn-primary px-4">Update</button>
+                    <a href="{% url 'family_list' tenant.id %}" class="btn btn-secondary">Back</a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- Preview Script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.getElementById("id_profile_photo");
+        const previewBox = document.getElementById("profilePreview");
+        const img = previewBox.querySelector("img");
+
+        if (input) {
+            input.addEventListener("change", function () {
+                if (this.files && this.files[0]) {
+                    img.src = URL.createObjectURL(this.files[0]);
+                    previewBox.classList.remove("d-none");
+                }
+            });
+        }
+    });
+</script>
+
+{% endblock %}

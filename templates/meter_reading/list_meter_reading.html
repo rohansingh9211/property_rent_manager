@@ -1,0 +1,127 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Meter Reading Records</h4>
+        <a href="{% url 'meter_reading_create' %}" class="btn btn-primary">Add New</a>
+    </div>
+    <form method="GET" class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <label class="form-label">Tenant</label>
+            <select name="tenant" class="form-select">
+                <option value="">All Tenants</option>
+                {% for t in tenants %}
+                <option value="{{ t.id }}" {% if request.GET.tenant == t.id|stringformat:'s' %}selected{% endif %}>
+                    {{ t.username }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Property</label>
+            <select name="property" class="form-select">
+                <option value="">All Properties</option>
+                {% for p in properties %}
+                <option value="{{ p.id }}" {% if request.GET.property == p.id|stringformat:'s' %}selected{% endif %}>
+                    {{ p.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Month</label>
+            <select name="month" class="form-select">
+                <option value="">All</option>
+                {% for m in months %}
+                <option value="{{ m }}" {% if request.GET.month == m|stringformat:"s" %}selected{% endif %}>
+                    {{ m }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+
+
+        <div class="col-md-2">
+            <label class="form-label">Year</label>
+            <select name="year" class="form-select">
+                <option value="">All</option>
+                {% for y in years %}
+                <option value="{{ y }}" {% if request.GET.year == y|stringformat:"s" %}selected{% endif %}>
+                    {{ y }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                <option value="paid" {% if request.GET.status == "paid" %}selected{% endif %}>Fully Paid</option>
+                <option value="pending" {% if request.GET.status == "pending" %}selected{% endif %}>Pending</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Created From</label>
+            <input type="date" name="created_from" class="form-control" value="{{ request.GET.created_from }}">
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Created To</label>
+            <input type="date" name="created_to" class="form-control" value="{{ request.GET.created_to }}">
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-dark w-100">Apply</button>
+        </div>
+
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Tenant</th>
+                <th>Property</th>
+                <th>Month</th>
+                <th>Units Used</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Pending</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for m in readings %}
+            <tr>
+                <td>{{ m.tenant.username }}</td>
+                <td>{{ m.property.name }}</td>
+                <td>{{ m.month }}/{{ m.year }}</td>
+                <td>{{ m.units_consumed }}</td>
+                <td>{{ m.total_amount }}</td>
+                <td>{{ m.paid_amount }}</td>
+                <td>{{ m.pending_amount }}</td>
+                <td>
+                    {% if m.is_fully_paid %}
+                    <span class="badge bg-success">Paid</span>
+                    {% else %}
+                    <span class="badge bg-danger">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'meter_reading_edit' m.id %}" class="btn btn-sm btn-warning">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,274 @@
+<!-- templates/dashboard/owner_dashboard.html -->
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Owner Dashboard - Property Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Dashboard Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-tachometer-alt me-2"></i>Owner Dashboard
+                </h1>
+                <a href="{% url 'add_property' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Add New Property
+                </a>
+            </div>
+            <p class="text-muted">Welcome back, {{ user.username }}! Manage your properties efficiently.</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Properties
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_properties }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-home fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Occupied Properties
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ occupied_properties }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Monthly Revenue
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ monthly_revenue }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-rupee-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Pending Requests
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ pending_requests }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Properties Section -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Recent Properties -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">My Properties</h6>
+                    <a href="{% url 'property_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if properties %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Property Name</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Rent</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for property in properties %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ property.name }}</strong>
+                                        <br><small class="text-muted">{{ property.address.address_line_1|truncatewords:3}}</small>
+                                    </td>
+                                    <td>{{ property.type.type }}</td>
+                                    <td>
+                                        <span
+                                            class="badge {% if property.is_occupied %}bg-success{% else %}bg-warning{% endif %}">
+                                            {% if property.is_occupied %}Occupied{% else %}Vacant{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>₹{{ property.rent_info.0.amount }}</td>
+                                    <td>
+                                        <a href="{% url 'property_detail' property.id %}"
+                                            class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'edit_property' property.id %}"
+                                            class="btn btn-sm btn-outline-secondary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                        <h5>No Properties Added</h5>
+                        <p class="text-muted">Start by adding your first property</p>
+                        <a href="{% url 'add_property' %}" class="btn btn-primary">Add Property</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Applications -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Applications</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_applications %}
+                    {% for application in recent_applications %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-1">{{ application.tenant.get_full_name }}</h6>
+                                    <p class="mb-1 text-muted">Applied for {{ application.property.name }}</p>
+                                    <small class="text-muted">{{ application.created_at|timesince }} ago</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-warning">{{ application.get_status_display }}</span>
+                                    <div class="mt-2">
+                                        <a href="#" class="btn btn-sm btn-success">Approve</a>
+                                        <a href="#" class="btn btn-sm btn-danger">Reject</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted text-center">No recent applications</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'add_property' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Property
+                        </a>
+                        <a href="{% url 'tenant_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-users me-2"></i>Manage Tenants
+                        </a>
+                        <a href="{% url 'property_rent_list' %}" class="btn btn-outline-success">
+                            <i class="fas fa-money-bill me-2"></i>Rent Collection
+                        </a>
+                        <a href="{% url 'meter_reading_list' %}" class="btn btn-outline-success">
+                            <i class="fas fa-money-bill me-2"></i>Electricity Collection
+                        </a>
+                        <a href="{% url 'maintenance_type_list' %}" class="btn btn-outline-warning">
+                            <i class="fas fa-tools me-2"></i>Maintenance Type
+                        </a>
+                        <a href="{% url 'maintenance_list' %}" class="btn btn-outline-warning">
+                            <i class="fas fa-tools me-2"></i>Maintenance Collection
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Payments -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">Recent Payments</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_payments %}
+                    {% for payment in recent_payments %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="mb-0">₹{{ payment.amount_pay }}</h6>
+                            <small class="text-muted">{{ payment.property_rent.tenant.first_name }} {{payment.property_rent.tenant.last_name }}</small>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-success">{{ payment.created_at|date:"M d" }}</small>
+                            <div class="badge bg-success">Paid</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted text-center">No recent payments</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Maintenance Requests -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">Pending Maintenance</h6>
+                </div>
+                <div class="card-body">
+                    {% if pending_maintenance %}
+                    {% for maintenance in pending_maintenance %}
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <strong>{{ maintenance.property.name }}</strong>
+                        <p class="mb-1 small">{{ maintenance.issue_description|truncatewords:10 }}</p>
+                        <small>{{ maintenance.created_date|timesince }} ago</small>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted text-center">No pending maintenance</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

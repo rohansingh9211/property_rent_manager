@@ -1,0 +1,328 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Add New Tenant - Property Management{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Add New Tenant
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Display Form Errors -->
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}<br>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- ================= SECTION: Personal Information ================= -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Personal Information</h5>
+                            </div>
+
+                            <!-- Username -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-user me-2"></i>Username
+                                </label>
+                                {{ form.username }}
+                                {% for error in form.username.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- First Name -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-user-tag me-2"></i>First Name
+                                </label>
+                                {{ form.first_name }}
+                                {% for error in form.first_name.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Last Name -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-user-tag me-2"></i>Last Name
+                                </label>
+                                {{ form.last_name }}
+                                {% for error in form.last_name.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-envelope me-2"></i>Email
+                                </label>
+                                {{ form.email }}
+                                {% for error in form.email.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Is Active -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-check-circle me-2"></i>Active Status
+                                </label>
+                                {{ form.is_active }}
+                                {% for error in form.is_active.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-phone me-2"></i>Phone Number
+                                </label>
+                                {{ form.phone_number }}
+                                {% for error in form.phone_number.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Age -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-user-clock me-2"></i>Age
+                                </label>
+                                {{ form.age }}
+                                {% for error in form.age.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Address -->
+                            <div class="col-12 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Property Address
+                                </label>
+                                {{ form.address }}
+                                {% for error in form.address.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- From Address -->
+                            <div class="col-12 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-location-arrow me-2"></i>From Address
+                                </label>
+                                {{ form.from_address }}
+                                {% for error in form.from_address.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- ================= SECTION: Documents ================= -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Documents</h5>
+                            </div>
+
+                            <!-- Aadhaar -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-id-card me-2"></i>Aadhaar Number
+                                </label>
+                                {{ form.addhar_card_number }}
+                                {% for error in form.addhar_card_number.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Profile Photo -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-user-circle me-2"></i>Profile Photo
+                                </label>
+                                {{ form.profile }}
+                                {% for error in form.profile.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                        </div>
+
+                        <!-- ================= SECTION: Other Details ================= -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Other Details</h5>
+                            </div>
+
+                            <!-- Gender -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-venus-mars me-2"></i>Gender
+                                </label>
+                                {{ form.gender }}
+                                {% for error in form.gender.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Marital Status -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-heart me-2"></i>Marital Status
+                                </label>
+                                {{ form.marital_status }}
+                                {% for error in form.marital_status.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Family Head -->
+                            <div class="col-12 mb-3">
+                                <div class="form-check form-switch">
+                                    {{ form.family_head }}
+                                    <label class="form-check-label ms-1">
+                                        Family Head
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Multiple Verification Documents -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-files me-2"></i>Verification Documents
+                            </label>
+
+                            <div class="col-md-6 mb-3">
+                                {{ doc_form.doc_title.label_tag }}
+                                {{ doc_form.doc_title }}
+                                {{ doc_form.doc_title.errors }}
+                            </div>
+
+                            <input type="file" name="asset" id="id_asset" class="form-control" accept="image/*"
+                                multiple>
+
+                            <div class="row g-2 mb-3">
+                                {% for img in images %}
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <div class="card shadow-sm">
+                                        <img src="{{ img.image.url }}" class="card-img-top"
+                                            style="height:120px; object-fit:cover;">
+                                        <div class="card-body p-2 text-center">
+                                            <form method="post" action="{% url 'delete_property_image' img.id %}">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-danger w-100">
+                                                    <i class="fas fa-trash-alt me-1"></i>Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div id="imagePreview" class="row g-2 mt-2"></div>
+
+                            <div class="form-text">
+                                You can upload multiple images at once.
+                            </div>
+                        </div>
+
+
+
+                        <!-- ================= BUTTON SECTION ================= -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a href="{% url 'tenant_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>Create Tenant
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.querySelector("#id_asset");
+        const previewContainer = document.getElementById("imagePreview");
+
+        let selectedFiles = [];
+
+        fileInput.addEventListener("change", function (event) {
+            const files = Array.from(event.target.files);
+
+            selectedFiles.push(...files);
+            previewContainer.innerHTML = "";
+
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    const col = document.createElement("div");
+                    col.className = "col-md-3 position-relative";
+
+                    col.innerHTML = `
+                        <div class="border rounded p-1 position-relative">
+                            <img src="${e.target.result}" class="img-fluid rounded" style="height:120px; object-fit:cover;">
+                            <button class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 remove-btn" 
+                                    data-index="${index}">
+                                ✕
+                            </button>
+                        </div>
+                    `;
+                    previewContainer.appendChild(col);
+                };
+
+                reader.readAsDataURL(file);
+            });
+
+            updateFileInput();
+        });
+
+        previewContainer.addEventListener("click", function (event) {
+            if (event.target.classList.contains("remove-btn")) {
+                const index = event.target.dataset.index;
+                selectedFiles.splice(index, 1);
+                event.target.closest(".col-md-3").remove();
+                updateFileInput();
+            }
+        });
+
+        function updateFileInput() {
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            fileInput.files = dt.files;
+        }
+    });
+</script>
+
+
+{% endblock %}

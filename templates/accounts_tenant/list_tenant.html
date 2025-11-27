@@ -1,0 +1,38 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Tenant List</h3>
+
+    <a href="{% url 'add_tenant' %}" class="btn btn-primary mb-3">Add Tenant</a>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Phone</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for t in tenants %}
+            <tr>
+                <td>{{ t.phone_number }}</td>
+                <td>{{ t.age }}</td>
+                <td>{{ t.gender }}</td>
+
+                <td>
+                    <a href="{% url 'edit_tenant' t.id %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'family_list' t.id %}" class="btn btn-sm btn-info">Family</a>
+                    <a href="{% url 'delete_tenant' t.id %}" class="btn btn-sm btn-danger">Delete</a>
+
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}

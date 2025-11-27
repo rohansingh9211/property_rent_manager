@@ -1,0 +1,123 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>{{ title }}</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Tenant</label>
+                        {{ form.tenant }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Property</label>
+                        {{ form.property }}
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Month</label>
+                        {{ form.month }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Year</label>
+                        {{ form.year }}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Current Unit</label>
+                        {{ form.current_unit }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Previous Unit</label>
+                        {{ form.previous_unit }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Rate Per Unit</label>
+                        {{ form.rate_per_unit }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Payment Type</label>
+                        {{ form.payment_type }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Paid Amount</label>
+                        {{ form.paid_amount }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Pending Amount</label>
+                        {{ form.pending_amount }}
+                    </div>
+
+                    <!-- Fully Paid -->
+                    <div class="col-md-2 mb-3 d-flex align-items-center mt-4">
+                        <label class="form-check-label m-2">
+                            Fully Paid
+                        </label>
+                        <div class="form-check form-switch">
+                            {{ form.is_fully_paid }}
+                        </div>
+                    </div>
+                </div>
+                <!-- ⚡ CALCULATION SECTION ⚡ -->
+                <div class="card mt-4 border-info">
+                    <div class="card-header bg-info text-white">
+                        <h5>Electricity Bill Calculation</h5>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Units Consumed</label>
+                                <input id="units_consumed" type="text" class="form-control" readonly disabled>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Total Amount</label>
+                                <input id="total_amount" type="text" class="form-control" readonly disabled>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-success mt-3">Save</button>
+                <a href="{% url 'meter_reading_list' %}" class="btn btn-secondary mt-3">Back</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateBill() {
+        let current = parseFloat(document.getElementById("id_current_unit").value) || 0;
+        let previous = parseFloat(document.getElementById("id_previous_unit").value) || 0;
+        let rate = parseFloat(document.getElementById("id_rate_per_unit").value) || 0;
+
+        // Units Consumed
+        let units = current - previous;
+        if (units < 0) units = 0;
+
+        document.getElementById("units_consumed").value = units.toFixed(2);
+
+        // Total Amount
+        let total = units * rate;
+        document.getElementById("total_amount").value = total.toFixed(2);
+    }
+
+    document.getElementById("id_current_unit").addEventListener("input", calculateBill);
+    document.getElementById("id_previous_unit").addEventListener("input", calculateBill);
+    document.getElementById("id_rate_per_unit").addEventListener("input", calculateBill);
+
+    // Run once on page load
+    calculateBill();
+</script>
+{% endblock %}

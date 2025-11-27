@@ -1,0 +1,83 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">{{ title }}</h4>
+            <a href="{% url 'maintenance_create' %}" class="btn btn-light btn-sm">
+                <i class="bi bi-plus-circle"></i> Add Maintenance
+            </a>
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-info">
+                Maintenance types include water, parking, food, rent, and other property-related services.
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Type</th>
+                            <th>Month / Year</th>
+                            <th>Total Amount</th>
+                            <th>Paid</th>
+                            <th>Pending</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for m in items %}
+                        <tr>
+                            <td>{{ m.maintenance_type.type }}</td>
+                            <td>{{ m.month }}/{{ m.year }}</td>
+                            <td>₹ {{ m.total_amount }}</td>
+                            <td>₹ {{ m.paid_amount }}</td>
+                            <td>
+                                {% if m.pending_amount > 0 %}
+                                    <span class="badge bg-danger">₹ {{ m.pending_amount }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">0</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if m.is_fully_paid %}
+                                    <span class="badge bg-success">Paid</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'maintenance_edit' m.id %}" 
+                                   class="btn btn-sm btn-warning">
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-3">
+                                No maintenance records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

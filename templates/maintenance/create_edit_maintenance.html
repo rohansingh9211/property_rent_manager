@@ -1,0 +1,104 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">{{ title }}</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <!-- Maintenance Type -->
+                    <div class="col-md-6 col-12">
+                        <label class="form-label">Maintenance Type</label>
+                        {{ form.maintenance_type }}
+                    </div>
+
+                    <!-- Month -->
+                    <div class="col-md-3 col-6">
+                        <label class="form-label">Month</label>
+                        {{ form.month }}
+                    </div>
+
+                    <!-- Year -->
+                    <div class="col-md-3 col-6">
+                        <label class="form-label">Year</label>
+                        {{ form.year }}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        {{ form.description }}
+                    </div>
+
+                    <!-- Amounts Row -->
+                    <div class="col-md-4 col-12">
+                        <label class="form-label">Total Amount</label>
+                        {{ form.total_amount }}
+                    </div>
+
+                    <div class="col-md-4 col-12">
+                        <label class="form-label">Paid Amount</label>
+                        {{ form.paid_amount }}
+                    </div>
+
+                    <div class="col-md-4 col-12">
+                        <label class="form-label">Pending Amount</label>
+                        {{ form.pending_amount }}
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-4 col-12">
+                        <label class="form-label">Is Fully Paid?</label>
+                        {{ form.is_fully_paid }}
+                    </div>
+
+                </div>
+
+                <button class="btn btn-success mt-3">Save</button>
+                <a href="{% url 'maintenance_list' %}" class="btn btn-secondary mt-3">Back</a>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("hello", );
+        
+        const maintenanceTypeRecords = JSON.parse('{{ maintenance_type|escapejs }}');
+        const selectField = document.getElementById("id_maintenance_type");
+        const pendingAmount = document.getElementById("id_pending_amount");
+        const totalAmount = document.getElementById("id_total_amount");
+
+        selectField.addEventListener("change", function () {
+            const selectedId = parseInt(this.value);
+            const selectedRecord = maintenanceTypeRecords.find(record => record.id === selectedId);
+
+            if (selectedRecord && totalAmount.value <= 0 ) {
+                totalAmount.value = selectedRecord.amount;
+                pendingAmount.value = selectedRecord.amount;
+            }
+             else {
+                totalAmount.value = "";
+                pendingAmount.value = "";
+            }
+        });
+
+    });
+</script>
+{% endblock %}

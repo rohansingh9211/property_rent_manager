@@ -1,0 +1,72 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">{{ title }}</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Property:</strong> {{ rent.property.name }}</p>
+            <p><strong>Month / Year:</strong> {{ rent.month }}/{{ rent.year }}</p>
+            <p><strong>Total Rent:</strong> ₹{{ rent.total_rent }}</p>
+
+            <p><strong>Paid Amount:</strong> 
+                <span class="text-success fw-bold">₹{{ rent.paid_amount }}</span>
+            </p>
+
+            <p><strong>Pending Amount:</strong> 
+                {% if rent.remaining_amount > 0 %}
+                    <span class="text-danger fw-bold">₹{{ rent.remaining_amount }}</span>
+                {% else %}
+                    <span class="text-success fw-bold">Paid</span>
+                {% endif %}
+            </p>
+
+            <p><strong>Status:</strong>
+                {% if rent.is_fully_paid %}
+                    <span class="badge bg-success">Fully Paid</span>
+                {% else %}
+                    <span class="badge bg-danger">Pending</span>
+                {% endif %}
+            </p>
+
+            <hr>
+
+            <h5 class="mt-3 text-primary">💰 Installment Payments</h5>
+
+            {% if installments %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped mt-3">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>#</th>
+                            <th>Amount Paid</th>
+                            <th>Payment Mode</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ins in installments %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td class="text-success fw-bold">₹{{ ins.amount_pay }}</td>
+                            <td>{{ ins.payment_type.name }}</td>
+                            <td>{{ ins.created_at|date:"d M Y, h:i A" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No installments available.</p>
+            {% endif %}
+
+            <a href="{% url 'tenant_rent_list' %}" class="btn btn-secondary mt-3">Back</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

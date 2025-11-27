@@ -1,0 +1,236 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Add New Tenant - Property Management{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-user-plus me-2"></i>Add New Tenant</h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!-- IMPORTANT: enctype must be multipart/form-data -->
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}<br>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- ================= PERSONAL INFORMATION ================= -->
+                        <h5 class="border-bottom pb-2 mb-3">Personal Information</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Username</label>
+                                {{ form.username }}
+                                <div class="text-danger small">{{ form.username.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>First Name</label>
+                                {{ form.first_name }}
+                                <div class="text-danger small">{{ form.first_name.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Last Name</label>
+                                {{ form.last_name }}
+                                <div class="text-danger small">{{ form.last_name.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Email</label>
+                                {{ form.email }}
+                                <div class="text-danger small">{{ form.email.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Phone Number</label>
+                                {{ form.phone_number }}
+                                <div class="text-danger small">{{ form.phone_number.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Age</label>
+                                {{ form.age }}
+                                <div class="text-danger small">{{ form.age.errors }}</div>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label>Address</label>
+                                {{ form.address }}
+                                <div class="text-danger small">{{ form.address.errors }}</div>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label>From Address</label>
+                                {{ form.from_address }}
+                                <div class="text-danger small">{{ form.from_address.errors }}</div>
+                            </div>
+                        </div>
+
+                        <!-- ================= DOCUMENTS ================= -->
+                        <h5 class="border-bottom pb-2 mt-4 mb-3">Documents</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Aadhaar Number</label>
+                                {{ form.addhar_card_number }}
+                                <div class="text-danger small">{{ form.addhar_card_number.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Profile Photo</label>
+                                {{ form.profile }}
+                                <div class="text-danger small">{{ form.profile.errors }}</div>
+                                {% if form.instance.profile %}
+                                <div class="mt-2">
+                                    <img src="{{ form.instance.profile.url }}" alt="Profile Image"
+                                        style="height:120px; width:120px; object-fit:cover; border-radius:8px; border:1px solid #ddd;">
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- ================= GENDER & MARITAL STATUS ================= -->
+                        <h5 class="border-bottom pb-2 mt-4 mb-3">Other Details</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Gender</label>
+                                {{ form.gender }}
+                                <div class="text-danger small">{{ form.gender.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Marital Status</label>
+                                {{ form.marital_status }}
+                                <div class="text-danger small">{{ form.marital_status.errors }}</div>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    {{ form.family_head }}
+                                    <label class="form-check-label">Family Head</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= MULTIPLE DOCUMENTS UPLOAD ================= -->
+                        <h5 class="border-bottom pb-2 mt-4 mb-3">Upload Verification Documents</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ doc_form.doc_title.label_tag }}
+                                {{ doc_form.doc_title }}
+                                <div class="text-danger small">{{ doc_form.doc_title.errors }}</div>
+                            </div>
+
+                            <input type="file" name="asset" id="id_asset" class="form-control" accept="image/*"
+                                multiple>
+
+                            <!-- Image Preview -->
+                            <div id="imagePreview" class="row g-2 mt-2"></div>
+                        </div>
+
+                        <!-- ================= BUTTONS ================= -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'tenant_list' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Update Tenant</button>
+                        </div>
+
+                    </form>
+
+                    <!-- selected image  -->
+                    <div class="row g-2 mb-3">
+                        <h5 class="border-bottom pb-2 mt-4 mb-3">Verification Documents</h5>
+                        {% for doc in documents %}
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="card shadow-sm">
+                                <img src="{{ doc.asset.url }}" class="card-img-top"
+                                    style="height:120px; object-fit:cover;">
+                                <div class="card-body p-2 text-center">
+                                    <form method="post" action="{% url 'delete_tenant_docs_images' doc.id %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-danger w-100">
+                                            <i class="fas fa-trash-alt me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const fileInput = document.querySelector("#id_asset");
+        const previewContainer = document.getElementById("imagePreview");
+        let selectedFiles = [];
+
+        fileInput.addEventListener("change", function () {
+            const files = Array.from(this.files);
+            selectedFiles.push(...files);
+
+            previewContainer.innerHTML = "";
+            renderPreview();
+            updateFileInput();
+        });
+
+        function renderPreview() {
+            previewContainer.innerHTML = "";
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const col = document.createElement("div");
+                    col.className = "col-md-3 position-relative";
+                    col.innerHTML = `
+                    <div class="border rounded p-1 position-relative">
+                        <img src="${e.target.result}" class="img-fluid rounded" style="height:120px; object-fit:cover;">
+                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 remove-image" data-index="${index}">
+                            ✕
+                        </button>
+                    </div>`;
+                    previewContainer.appendChild(col);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        previewContainer.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-image")) {
+                const index = e.target.dataset.index;
+                selectedFiles.splice(index, 1);
+                renderPreview();
+                updateFileInput();
+            }
+        });
+
+        function updateFileInput() {
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            fileInput.files = dt.files;
+        }
+    });
+</script>
+{% endblock %}

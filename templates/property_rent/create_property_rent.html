@@ -1,0 +1,128 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h3 class="mb-3 border-bottom pb-2">Add Rent Payment</h3>
+
+    <form method="POST" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+            {{ error }}<br>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <label>Tenant</label>
+                {{ form.tenant }}
+                <div class="text-danger small">{{ form.tenant.errors }}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Property</label>
+                {{ form.property }}
+                <div class="text-danger small">{{ form.property.errors }}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Rent Record (Optional)</label>
+                {{ form.property_rent_record }}
+                <div class="text-danger small">{{ form.property_rent_record.errors }}</div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label>Month</label>
+                {{ form.month }}
+                <div class="text-danger small">{{ form.month.errors }}</div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label>Year</label>
+                {{ form.year }}
+                <div class="text-danger small">{{ form.year.errors }}</div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Total Rent</label>
+                {{ form.total_rent }}
+                <div class="text-danger small">{{ form.total_rent.errors }}</div>
+            </div>
+
+            <!-- Paid Amount -->
+            <div class="col-md-4 mb-3">
+                <label for="id_paid_amount">Paid amount:</label>
+                <input type="number" name="paid_amount" value=0.00 class="form-control"
+                    step="0.01" required id="id_paid_amount" >
+            </div>
+
+            <!-- Remaining Amount -->
+            <div class="col-md-4 mb-1">
+                <label for="id_remaining_amount">Remaining amount:</label>
+                <input type="number" name="remaining_amount" value={{form.remaining_amount.value}} class="form-control"
+                    step="0.01" required id="id_remaining_amount"  >
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Paid To</label>
+                {{ form.paid_to }}
+                <div class="text-danger small">{{ form.paid_to.errors }}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Status</label>
+                {{ form.rent_status }}
+                <div class="text-danger small">{{ form.rent_status.errors }}</div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <div class="form-check mt-2">
+                    {{ form.is_fully_paid }}
+                    <label class="form-check-label">Fully Paid</label>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'property_rent_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Payment</button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const rentRecords = JSON.parse('{{ rent_records|escapejs }}');
+        const recordSelect = document.getElementById("id_property_rent_record");
+        const recordRemaningAmount = document.getElementById("id_remaining_amount");
+
+        const totalRentInput = document.getElementById("id_total_rent");
+
+
+        recordSelect.addEventListener("change", function () {
+            const selectedId = parseInt(this.value);
+
+            const record = rentRecords.find(r => r.id === selectedId);
+
+            if (record) {
+                totalRentInput.value = record.amount;
+                recordRemaningAmount.value = record.amount
+            } else {
+                totalRentInput.value = "";
+            }
+        });
+
+    });
+</script>
+{% endblock %}

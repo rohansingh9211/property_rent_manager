@@ -1,0 +1,152 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .dashboard-card {
+        min-height: 170px;
+        border-radius: 12px;
+    }
+
+    .icon-box {
+        font-size: 32px;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        color: white;
+    }
+
+    .section-title {
+        font-weight: 600;
+        font-size: 20px;
+        margin-bottom: 10px;
+        border-left: 4px solid #007bff;
+        padding-left: 10px;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <h3 class="fw-bold text-primary mb-4">{{ title }}</h3>
+
+    <!-- Profile + Assigned Property -->
+    <div class="card shadow rounded mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-user-circle"></i> Profile Overview</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Name:</strong> {{ tenant.first_name }} {{ tenant.last_name }}</p>
+            <p><strong>Email:</strong> {{ tenant.email }}</p>
+            <p><strong>Assigned Property:</strong>
+                {% if property %}
+                <span class="text-success fw-bold">{{ property.name }}</span>
+                {% else %}
+                <span class="text-danger fw-bold">Not Assigned</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Summary Widgets -->
+    <div class="row">
+
+        <!-- Rent Summary -->
+        <div class="col-md-4 mb-3">
+            <div class="card dashboard-card shadow p-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-success me-3"><i class="fas fa-wallet"></i></div>
+                    <h5 class="m-0 fw-bold">Rent Summary</h5>
+                </div>
+                <hr>
+                <p><strong>Total Paid:</strong> ₹{{ total_paid }}</p>
+                <p><strong>Total Due:</strong>
+                    {% if total_rent_due > 0 %}
+                    <span class="text-danger fw-bold">₹{{ total_rent_due }}</span>
+                    {% else %}
+                    <span class="text-success fw-bold">No Pending Dues</span>
+                    {% endif %}
+                </p>
+                {% if latest_rent %}
+                <small class="text-muted">Last Updated: {{ latest_rent.month }}/{{ latest_rent.year }} - {{ latest_rent.rent_status }}</small>
+                {% endif %}
+                <a href="{% url 'tenant_rent_list' %}" class="btn btn-outline-warning btn-sm mt-3">View More</a>
+            </div>
+
+        </div>
+
+        <!-- Latest Meter Reading -->
+        <div class="col-md-4 mb-3">
+            <div class="card dashboard-card shadow p-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-info me-3"><i class="fas fa-bolt"></i></div>
+                    <h5 class="m-0 fw-bold">Meter Reading</h5>
+                </div>
+                <hr>
+                {% if latest_meter %}
+                <p><strong>Units Used:</strong> {{ latest_meter.units_consumed }} units</p>
+                <p><strong>Amount:</strong> ₹{{ latest_meter.total_amount }}</p>
+                <p><strong>Status:</strong>
+                    {% if latest_meter.pending_amount > 0 %}
+                    <span class="text-danger fw-bold">Pending ₹{{ latest_meter.pending_amount }}</span>
+                    {% else %}
+                    <span class="text-success fw-bold">Paid</span>
+                    {% endif %}
+                </p>
+                <a href="{% url 'meter_reading_list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+                {% else %}
+                <p>No meter reading available</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Maintenance -->
+        <div class="col-md-4 mb-3">
+            <div class="card dashboard-card shadow p-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-warning me-3"><i class="fas fa-tools"></i></div>
+                    <h5 class="m-0 fw-bold">Maintenance</h5>
+                </div>
+                <hr>
+                <p><strong>Total Pending:</strong>
+                    {% if total_due > 0 %}
+                    <span class="text-danger fw-bold">₹{{ total_due }}</span>
+                    {% else %}
+                    <span class="text-success fw-bold">No Dues</span>
+                    {% endif %}
+                </p>
+
+                <small class="text-muted d-block mb-2">Recent Records</small>
+
+                <table class="table table-sm table-striped">
+                    <tbody>
+                        {% for m in maintenance_records %}
+                        <tr>
+                            <td>{{ m.maintenance_type.type }}</td>
+                            <td>{{ m.month }}/{{ m.year }}</td>
+                            <td>
+                                {% if m.pending_amount > 0 %}
+                                <span class="text-danger">₹{{ m.pending_amount }}</span>
+                                {% else %}
+                                <span class="text-success">Paid</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">No Records</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <a href="{% url 'maintenance_list' %}" class="btn btn-outline-warning btn-sm">View More</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

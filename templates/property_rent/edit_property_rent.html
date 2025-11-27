@@ -1,0 +1,130 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="border-bottom pb-2">{{ title }}</h3>
+        <a href="{% url 'property_rent_list' %}" class="btn btn-secondary btn-sm">← Back</a>
+    </div>
+
+    <form method="POST" class="card shadow p-4">
+        {% csrf_token %}
+
+        <div class="row">
+
+            <!-- Tenant -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Tenant</label>
+                {{ form.tenant }}
+                <div class="text-danger small">{{ form.tenant.errors }}</div>
+            </div>
+
+            <!-- Property -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Property</label>
+                {{ form.property }}
+                <div class="text-danger small">{{ form.property.errors }}</div>
+            </div>
+
+            <!-- Rent Record -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Rent Record (Optional)</label>
+                {{ form.property_rent_record }}
+                <div class="text-danger small">{{ form.property_rent_record.errors }}</div>
+            </div>
+
+            <!-- Month -->
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Month</label>
+                {{ form.month }}
+                <div class="text-danger small">{{ form.month.errors }}</div>
+            </div>
+
+            <!-- Year -->
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Year</label>
+                {{ form.year }}
+                <div class="text-danger small">{{ form.year.errors }}</div>
+            </div>
+
+            <!-- Total Rent -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Total Rent</label>
+                {{ form.total_rent }}
+                <div class="text-danger small">{{ form.total_rent.errors }}</div>
+            </div>
+
+            <!-- Paid Amount -->
+            <div class="col-md-4 mb-3">
+                <label for="id_paid_amount">Paid amount:</label>
+                <input type="number" name="paid_amount" value={{form.paid_amount.value}} class="form-control" step="0.01" required id="id_paid_amount" disabled>
+            </div>
+
+            <!-- Remaining Amount -->
+            <div class="col-md-4 mb-1">
+                <label for="id_remaining_amount">Remaining amount:</label>
+                <input type="number" name="remaining_amount" value={{form.remaining_amount.value}} class="form-control" step="0.01" required id="id_remaining_amount", disabled>
+            </div>
+
+            <!-- Paid To -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Paid To (Owner)</label>
+                {{ form.paid_to }}
+                <div class="text-danger small">{{ form.paid_to.errors }}</div>
+            </div>
+
+            <!-- Status -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Rent Status</label>
+                {{ form.rent_status }}
+                <div class="text-danger small">{{ form.rent_status.errors }}</div>
+            </div>
+
+            <!-- Fully Paid -->
+            <div class="col-md-2 mb-3 d-flex align-items-center mt-4">
+                <div class="form-check form-switch">
+                    {{ form.is_fully_paid }}
+                    <label class="form-check-label ms-2">
+                        Fully Paid
+                    </label>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-end mt-3">
+            <button class="btn btn-primary px-4" type="submit">Update Payment</button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const rentRecords = JSON.parse('{{ rent_records|escapejs }}');
+        const recordSelect = document.getElementById("id_property_rent_record");
+        const totalRentInput = document.getElementById("id_total_rent");
+
+
+        recordSelect.addEventListener("change", function () {
+            const selectedId = parseInt(this.value);
+
+            const record = rentRecords.find(r => r.id === selectedId);
+
+            if (record) {
+                totalRentInput.value = record.amount;
+            } else {
+                totalRentInput.value = "";
+            }
+        });
+
+    });
+</script>
+{% endblock %}

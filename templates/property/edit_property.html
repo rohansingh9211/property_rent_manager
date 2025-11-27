@@ -1,0 +1,179 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Edit Property - {{ property.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Edit Property</h4>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Display form errors -->
+                        {% if property_form.non_field_errors or rent_form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in property_form.non_field_errors %}{{ error }}{% endfor %}
+                            {% for error in rent_form.non_field_errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Basic Information</h5>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-map-marker-alt me-2"></i>Property
+                                    Address</label>
+                                {{ property_form.address }}
+                                <div class="form-text">
+                                    <a href="{% url 'add_address' %}" class="text-decoration-none">
+                                        <i class="fas fa-plus me-1"></i>Add new address
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Property Type -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-home me-2"></i>Property Type</label>
+                                {{ property_form.type }}
+                            </div>
+
+                            <!-- Property Name -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-tag me-2"></i>Property Name</label>
+                                {{ property_form.name }}
+                            </div>
+
+                            <!-- Description -->
+                            <div class="col-12 mb-3">
+                                <label class="form-label"><i class="fas fa-align-left me-2"></i>Description</label>
+                                {{ property_form.description }}
+                            </div>
+
+                            <!-- Active -->
+                            <div class="col-12 mb-3">
+                                <div class="form-check form-switch">
+                                    {{ property_form.is_active }}
+                                    <label class="form-check-label">List this property as active</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Occupied Status -->
+                        <div class="col-12 mb-3">
+                            <div class="form-check form-switch">
+                                {{ property_form.is_occupied }}
+                                <label class="form-check-label" for="{{ property_form.is_occupied.id_for_label }}">
+                                    List this property is Occupied
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Electric and Rent Paid allowed or not -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    {{ property_form.property_rent_allowed }}
+                                    <label class="form-check-label"
+                                        for="{{ property_form.property_rent_allowed.id_for_label }}">
+                                        List this rent allowed
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    {{ property_form.property_electricity_allowed }}
+                                    <label class="form-check-label"
+                                        for="{{ property_form.property_electricity_allowed.id_for_label }}">
+                                        List this electricity allowed
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Rent Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Rent Information</h5>
+                            </div>
+
+                            <!-- Monthly Rent -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-rupee-sign me-2"></i>Monthly Rent</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ rent_form.amount }}
+                                </div>
+                            </div>
+
+                            <!-- Effective From -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-calendar me-2"></i>Effective From</label>
+                                {{ rent_form.effective_from }}
+                            </div>
+                        </div>
+
+                        <!-- Images -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Upload Property Images</h5>
+
+                                <!-- Upload new images -->
+                                <label class="form-label"><i class="fas fa-images me-2"></i>Upload New Images</label>
+                                {{ image_form.images }}
+                                <div class="form-text">You may upload additional images. JPG, PNG, GIF allowed.</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'property_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Property
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <!-- Delete Images -->
+                    <div class="row g-2 my-3">
+                        <h5 class="border-bottom pb-2 mb-3">Property Images</h5>
+                        {% for img in images %}
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="card shadow-sm">
+                                <img src="{{ img.image.url }}" class="card-img-top"
+                                    style="height:120px; object-fit:cover;">
+                                <div class="card-body p-2 text-center">
+                                    <form method="post" action="{% url 'delete_property_image' img.id %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-danger w-100">
+                                            <i class="fas fa-trash-alt me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,287 @@
+<!-- templates/properties/create_property.html -->
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Add New Property - Property Management{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add New Property</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Display form errors -->
+                        {% if property_form.non_field_errors or rent_form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in property_form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                            {% for error in rent_form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Basic Information</h5>
+                            </div>
+
+                            <!-- Address Selection -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ property_form.address.id_for_label }}" class="form-label">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Property Address
+                                </label>
+                                {{ property_form.address }}
+                                {% if property_form.address.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in property_form.address.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    <a href="{% url 'add_address' %}" class="text-decoration-none">
+                                        <i class="fas fa-plus me-1"></i>Add new address
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Property Type -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ property_form.type.id_for_label }}" class="form-label">
+                                    <i class="fas fa-home me-2"></i>Property Type
+                                </label>
+                                {{ property_form.type }}
+                                {% if property_form.type.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in property_form.type.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Property Name -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ property_form.name.id_for_label }}" class="form-label">
+                                    <i class="fas fa-tag me-2"></i>Property Name
+                                </label>
+                                {{ property_form.name }}
+                                {% if property_form.name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in property_form.name.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Description -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ property_form.description.id_for_label }}" class="form-label">
+                                    <i class="fas fa-align-left me-2"></i>Description
+                                </label>
+                                {{ property_form.description }}
+                                {% if property_form.description.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in property_form.description.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Active Status -->
+                            <div class="col-12 mb-3">
+                                <div class="form-check form-switch">
+                                    {{ property_form.is_active }}
+                                    <label class="form-check-label" for="{{ property_form.is_active.id_for_label }}">
+                                        List this property as active
+                                    </label>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Occupied Status -->
+                        <div class="col-12 mb-3">
+                            <div class="form-check form-switch">
+                                {{ property_form.is_occupied }}
+                                <label class="form-check-label" for="{{ property_form.is_occupied.id_for_label }}">
+                                    List this property is Occupied
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Electric and Rent Paid allowed or not -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    {{ property_form.property_rent_allowed }}
+                                    <label class="form-check-label"
+                                        for="{{ property_form.property_rent_allowed.id_for_label }}">
+                                        List this rent allowed
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    {{ property_form.property_electricity_allowed }}
+                                    <label class="form-check-label"
+                                        for="{{ property_form.property_electricity_allowed.id_for_label }}">
+                                        List this electricity allowed
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Rent Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Rent Information</h5>
+                            </div>
+
+                            <!-- Monthly Rent -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ rent_form.amount.id_for_label }}" class="form-label">
+                                    <i class="fas fa-rupee-sign me-2"></i>Monthly Rent
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ rent_form.amount }}
+                                </div>
+                                {% if rent_form.amount.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in rent_form.amount.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Effective From -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ rent_form.effective_from.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar me-2"></i>Effective From
+                                </label>
+                                {{ rent_form.effective_from }}
+                                {% if rent_form.effective_from.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in rent_form.effective_from.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Property Images -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">Property Images</h5>
+
+                                <div class="mb-3">
+                                    <label for="{{ image_form.images.id_for_label }}" class="form-label">
+                                        <i class="fas fa-images me-2"></i>Upload Images
+                                    </label>
+                                    {{ image_form.images }}
+                                    <div class="form-text">
+                                        You can select multiple images. Supported formats: JPG, PNG, GIF.
+                                    </div>
+                                    {% if image_form.images.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in image_form.images.errors %}
+                                        {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Image Preview Area -->
+                                <div id="imagePreview" class="row g-2 mt-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a href="{% url 'property_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>Create Property
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Image preview functionality
+        const imageInput = document.getElementById('{{ image_form.images.id_for_label }}');
+        const imagePreview = document.getElementById('imagePreview');
+
+        imageInput.addEventListener('change', function (e) {
+            imagePreview.innerHTML = '';
+            const files = e.target.files;
+
+            // Limit to 10 files
+            if (files.length > 10) {
+                alert('You can only upload up to 10 images.');
+                this.value = '';
+                return;
+            }
+            console.log(files, '----------------files');
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const col = document.createElement('div');
+                        col.className = 'col-6 col-md-4 col-lg-3';
+                        col.innerHTML = `
+                    <div class="card">
+                        <img src="${e.target.result}" class="card-img-top" style="height: 100px; object-fit: cover;">
+                        <div class="card-body p-2">
+                            <small class="text-muted">${file.name}</small>
+                        </div>
+                    </div>
+                `;
+                        imagePreview.appendChild(col);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // Address selection enhancement
+        const addressSelect = document.getElementById('address-select');
+        if (addressSelect) {
+            // You can add additional JavaScript for address selection if needed
+            addressSelect.addEventListener('change', function () {
+                console.log('Selected address:', this.value);
+            });
+        }
+    });
+</script>
+{% endblock %}

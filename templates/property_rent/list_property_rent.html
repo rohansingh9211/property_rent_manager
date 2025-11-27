@@ -1,0 +1,144 @@
+{% extends "base/base.html" %}
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="border-bottom pb-2">Rent Payments</h3>
+
+        <!-- Create Rent Payment Button -->
+        <a href="{% url 'add_property_rent' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Rent Payment
+        </a>
+    </div>
+
+    <!-- ================= FILTER BAR ================= -->
+    <form method="GET" class="row g-3 mb-4">
+
+        <!-- Property Filter -->
+        <div class="col-md-4">
+            <label class="form-label">Filter by Property</label>
+
+            <select name="property" class="form-select">
+                <option value="">All Properties</option>
+                {% for prop in properties %}
+                <option value="{{ prop.id }}" {% if selected_property == prop.id %}selected{% endif %}>
+                    {{ prop.name }}
+                </option>
+                {% endfor %}
+            </select>
+
+        </div>
+
+
+
+        <!-- Tenant Filter -->
+        <div class="col-md-3">
+            <label class="form-label">Tenant</label>
+            <select name="tenant" class="form-select">
+                <option value="">All</option>
+                {% for tenant in tenants %}
+                <option value="{{ tenant.id }}" {% if selected_tenant == tenant.id %}selected{% endif %}>
+                    {{ tenant.username }}
+                </option>
+                {% endfor %}
+            </select>
+
+        </div>
+
+        <!-- Rent Status -->
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                <option value="fullfield" {% if request.GET.status == "fullfield" %}selected{% endif %}>Full Paid</option>
+                <option value="unfullfield" {% if request.GET.status == "unfullfield" %}selected{% endif %}>Unpaid
+                </option>
+            </select>
+        </div>
+
+        <!-- Month -->
+        <div class="col-md-3">
+            <label class="form-label">Month</label>
+            <input type="number" name="month" class="form-control" min="1" max="12" value="{{ request.GET.month }}">
+        </div>
+
+        <!-- Year -->
+        <div class="col-md-3">
+            <label class="form-label">Year</label>
+            <input type="number" name="year" class="form-control" value="{{ request.GET.year }}">
+        </div>
+
+        <!-- Created From -->
+        <div class="col-md-3">
+            <label class="form-label">Created From</label>
+            <input type="date" name="created_from" class="form-control" value="{{ request.GET.created_from }}">
+        </div>
+
+        <!-- Created To -->
+        <div class="col-md-3">
+            <label class="form-label">Created To</label>
+            <input type="date" name="created_to" class="form-control" value="{{ request.GET.created_to }}">
+        </div>
+
+        <!-- Filter Button -->
+        <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-dark w-100">Apply Filters</button>
+        </div>
+
+    </form>
+
+
+    <!-- ================= TABLE ================= -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Tenant</th>
+                <th>Property</th>
+                <th>Month/Year</th>
+                <th>Total Rent</th>
+                <th>Paid</th>
+                <th>Remaining</th>
+                <th>Status</th>
+                <th>Paid To</th>
+                <th>Created</th>
+                <th>Action</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+            <tr>
+                <td>{{ payment.tenant.username }}</td>
+                <td>{{ payment.property.name }}</td>
+                <td>{{ payment.month }}/{{ payment.year }}</td>
+
+                <td>₹{{ payment.total_rent }}</td>
+                <td>₹{{ payment.paid_amount }}</td>
+                <td>₹{{ payment.remaining_amount }}</td>
+
+                <td>
+                    {% if payment.is_fully_paid %}
+                    <span class="badge bg-success">Full Paid</span>
+                    {% else %}
+                    <span class="badge bg-warning">Pending</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ payment.paid_to.username }}</td>
+
+                <td>{{ payment.created_at|date:"d M Y" }}</td>
+                <td>
+                    <a href="{% url 'edit_property_rent' payment.id %}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{% url 'due_pay_property_rent' payment.id %}" class="btn btn-sm btn-info">
+                        <i class="fas fa-edit"></i> Due Pay
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}

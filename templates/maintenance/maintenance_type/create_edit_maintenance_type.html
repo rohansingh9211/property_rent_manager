@@ -1,0 +1,49 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>{{ title }}</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Property</label>
+                        {{ form.property }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Maintenance Type</label>
+                        {{ form.type }}
+                        <div class="card-footer text-muted">
+                            Maintenance types include water, parking, food, rent, and other property-related services.
+                        </div>
+                        
+
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Amount</label>
+                        {{ form.amount }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Active Status</label>
+                        {{ form.is_active }}
+                    </div>
+                </div>
+                <a href="{% url 'maintenance_type_list' %}" class="btn btn-secondary mt-3">Back</a>
+                <button class="btn btn-success mt-3">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

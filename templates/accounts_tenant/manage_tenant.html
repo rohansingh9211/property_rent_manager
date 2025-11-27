@@ -1,0 +1,55 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<h2>
+    {% if tenant %} Edit Tenant {{ tenant.phone_number }}
+    {% else %} Add Tenant
+    {% endif %}
+</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <h3>Tenant Details</h3>
+    {{ form.as_p }}
+
+    <hr>
+
+    <h3>Family Members</h3>
+
+    {{ formset.management_form }}
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Relation</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Photo</th>
+                <th>Document</th>
+                <th>Delete?</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for fm in formset %}
+            <tr>
+                <td>{{ fm.name }}</td>
+                <td>{{ fm.relationship }}</td>
+                <td>{{ fm.age }}</td>
+                <td>{{ fm.gender }}</td>
+                <td>{{ fm.phone_number }}</td>
+                <td>{{ fm.profile_photo }}</td>
+                <td>{{ fm.id_document }}</td>
+                <td>{{ fm.DELETE }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <button class="btn btn-primary">Save</button>
+</form>
+
+{% endblock %}

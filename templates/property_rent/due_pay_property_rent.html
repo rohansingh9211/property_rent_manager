@@ -1,0 +1,166 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="border-bottom pb-2">{{ title }}</h3>
+        <a href="{% url 'property_rent_list' %}" class="btn btn-secondary btn-sm">← Back</a>
+    </div>
+
+    <div class="row">
+
+        <!-- Tenant -->
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Tenant</label>
+            {{ form.tenant }}
+            <div class="text-danger small">{{ form.tenant.errors }}</div>
+        </div>
+
+        <!-- Property -->
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Property</label>
+            {{ form.property }}
+            <div class="text-danger small">{{ form.property.errors }}</div>
+        </div>
+
+        <!-- Rent Record -->
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Rent Record (Optional)</label>
+            {{ form.property_rent_record }}
+            <div class="text-danger small">{{ form.property_rent_record.errors }}</div>
+        </div>
+
+        <!-- Month -->
+        <div class="col-md-3 mb-3">
+            <label class="form-label">Month</label>
+            {{ form.month }}
+            <div class="text-danger small">{{ form.month.errors }}</div>
+        </div>
+
+        <!-- Year -->
+        <div class="col-md-3 mb-3">
+            <label class="form-label">Year</label>
+            {{ form.year }}
+            <div class="text-danger small">{{ form.year.errors }}</div>
+        </div>
+
+        <!-- Total Rent -->
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Total Rent</label>
+            {{ form.total_rent }}
+            <div class="text-danger small">{{ form.total_rent.errors }}</div>
+        </div>
+
+        <!-- Paid Amount -->
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Paid Amount</label>
+            {{ form.paid_amount }}
+            <div class="text-danger small">{{ form.paid_amount.errors }}</div>
+        </div>
+
+        <!-- Remaining Amount -->
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Remaining Amount</label>
+            {{ form.remaining_amount }}
+            <div class="text-danger small">{{ form.remaining_amount.errors }}</div>
+        </div>
+
+        <!-- Paid To -->
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Paid To (Owner)</label>
+            {{ form.paid_to }}
+            <div class="text-danger small">{{ form.paid_to.errors }}</div>
+        </div>
+
+        <!-- Status -->
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Rent Status</label>
+            {{ form.rent_status }}
+            <div class="text-danger small">{{ form.rent_status.errors }}</div>
+        </div>
+
+        <!-- Fully Paid -->
+        <div class="col-md-2 mb-3 d-flex align-items-center mt-4">
+            <div class="form-check form-switch">
+                {{ form.is_fully_paid }}
+                <label class="form-check-label ms-2">
+                    Fully Paid
+                </label>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-12 my-3">
+        <h5 class="border-bottom pb-2 mb-3">Previous Installment</h5>
+    </div>
+
+    {% for install in property_rent_paid.property_rent_installment.all %}
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+
+            <h5 class="card-title mb-3">
+                Installment {{ forloop.counter }}
+            </h5>
+
+            <div class="row">
+                <!-- Amount Pay -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-secondary fw-semibold">Amount Paid</label>
+                    <div class="fw-bold fs-5">
+                        ₹ {{ install.amount_pay }}
+                    </div>
+                </div>
+
+                <!-- Payment Type -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-secondary fw-semibold">Payment Type</label>
+                    <div class="fw-bold">
+                        {{ install.payment_type }}
+                    </div>
+                </div>
+
+                <!-- Created At -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-secondary fw-semibold">Date</label>
+                    <div class="fw-bold">
+                        {{ install.created_at|date:"d M Y, h:i A" }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+
+    <form method="POST" class="card shadow p-4">
+        {% csrf_token %}
+
+        <div class="row">
+
+            <!-- Tenant -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Amount Pay</label>
+                {{ property_rent_installment.amount_pay }}
+                <div class="text-danger small">{{ property_rent_installment.amount_pay.errors }}</div>
+            </div>
+
+            <!-- Property -->
+            <div class="col-md-6 mb-3">
+                <label>Status</label>
+                {{ property_rent_installment.payment_type }}
+                <div class="text-danger small">{{ property_rent_installment.payment_type.errors }}</div>
+            </div>
+            
+        </div>
+        <!-- Submit Button -->
+        <div class="text-end mt-3">
+            <button class="btn btn-primary px-4" type="submit">Add Installment</button>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}
